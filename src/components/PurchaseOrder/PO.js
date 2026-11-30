@@ -12,7 +12,6 @@ import {
 } from 'react-intl';
 
 import {
-  IfPermission,
   TitleManager,
   stripesConnect,
 } from '@folio/stripes/core';
@@ -31,27 +30,21 @@ import {
   Accordion,
   AccordionSet,
   AccordionStatus,
-  Button,
   checkScope,
   Col,
   collapseAllSections,
   ConfirmationModal,
-  Dropdown,
-  DropdownMenu,
   ErrorModal,
   ExpandAllButton,
   expandAllSections,
   HasCommand,
-  Icon,
   Loading,
   LoadingPane,
-  MenuSection,
   Pane,
   PaneMenu,
   Row,
 } from '@folio/stripes/components';
 import {
-  ColumnManagerMenu,
   useColumnManager,
   ViewCustomFieldsRecord,
 } from '@folio/stripes/smart-components';
@@ -88,6 +81,7 @@ import {
   updateOrderResource,
 } from '../Utils/orderResource';
 import CloseOrderModal from './CloseOrder';
+import { LineListingActionMenu } from './components';
 import {
   LINE_LISTING_COLUMN_MAPPING,
   PO_MANIFEST,
@@ -591,40 +585,6 @@ const PO = ({
     toggleLinesLimitExceededModal,
   ]);
 
-  const lineListingActionMenu = useMemo(() => (
-    <Dropdown
-      data-testid="line-listing-action-dropdown"
-      label={<FormattedMessage id="stripes-components.paneMenuActionsToggleLabel" />}
-      buttonProps={{ buttonStyle: 'primary' }}
-    >
-      <DropdownMenu>
-        <MenuSection>
-          <IfPermission perm="orders.po-lines.item.post">
-            <Button
-              data-test-add-line-button
-              data-testid="add-line-button"
-              buttonStyle="dropdownItem"
-              disabled={!isAbleToAddLines}
-              onClick={onAddPOLine}
-            >
-              <Icon size="small" icon="plus-sign">
-                <FormattedMessage id="ui-orders.button.addLine" />
-              </Icon>
-            </Button>
-          </IfPermission>
-        </MenuSection>
-
-        <ColumnManagerMenu
-          prefix="line-listing"
-          columnMapping={LINE_LISTING_COLUMN_MAPPING}
-          visibleColumns={visibleColumns}
-          toggleColumn={toggleColumn}
-          excludeColumns={['arrow']}
-        />
-      </DropdownMenu>
-    </Dropdown>
-  ), [isAbleToAddLines, onAddPOLine, toggleColumn, visibleColumns]);
-
   const updateOrderCB = useCallback(async (orderWithTags) => {
     await mutator.orderDetails.PUT(orderWithTags);
     await refetch();
@@ -841,7 +801,14 @@ const PO = ({
               />
             </Accordion>
             <Accordion
-              displayWhenOpen={lineListingActionMenu}
+              displayWhenOpen={(
+                <LineListingActionMenu
+                  isAbleToAddLines={isAbleToAddLines}
+                  onAddPOLine={onAddPOLine}
+                  toggleColumn={toggleColumn}
+                  visibleColumns={visibleColumns}
+                />
+              )}
               id="POListing"
               label={<FormattedMessage id="ui-orders.paneBlock.POLines" />}
             >
