@@ -55,6 +55,63 @@ const COLUMN_MAPPING = {
   method: <FormattedMessage id="ui-orders.export.method" />,
 };
 
+const getFormatter = ({
+  changeLine,
+  exportResults,
+  hasTimedOut,
+  intl,
+  isSubmitted,
+  jobs,
+}) => ({
+  isSelected: ({ configId, isSelected, line, status }) => (
+    <Checkbox
+      aria-label={intl.formatMessage(
+        { id: 'ui-orders.manualExport.selectLine' },
+        { poLineNumber: line.poLineNumber },
+      )}
+      checked={isSelected}
+      // The backend skips lines that have an export date.
+      disabled={isSubmitted || !configId || status === LINE_EXPORT_STATUS.alreadySent}
+      onChange={({ target }) => changeLine(line.id, { isSelected: target.checked })}
+    />
+  ),
+  poLineNumber: ({ line }) => line.poLineNumber,
+  title: ({ line }) => line.titleOrPackage,
+  status: ({ configs, line, status }) => {
+    const exportResult = exportResults?.find(({ poLineIds }) => poLineIds.includes(line.id));
+
+    return (
+      <div aria-live="polite">
+        {exportResult
+          ? (
+            <ManualExportJobStatus
+              hasTimedOut={hasTimedOut}
+              job={jobs.find(({ id }) => id === exportResult.jobId)}
+              jobId={exportResult.jobId}
+            />
+          )
+          : (
+            <ManualExportLineStatus
+              configs={configs}
+              line={line}
+              status={status}
+            />
+          )}
+      </div>
+    );
+  },
+  method: ({ configId, configs, line, status }) => (
+    <ManualExportMethod
+      configId={configId}
+      configs={configs}
+      disabled={isSubmitted}
+      onChange={(value) => changeLine(line.id, { configId: value, isSelected: true })}
+      poLineNumber={line.poLineNumber}
+      status={status}
+    />
+  ),
+});
+
 export const ManualExportModal = ({
   onClose,
   onExported,
@@ -150,55 +207,14 @@ export const ManualExportModal = ({
     onClose();
   }, [exportResults, isExported, onClose, onExported, showCallout]);
 
-  const formatter = {
-    isSelected: ({ configId, isSelected, line, status }) => (
-      <Checkbox
-        aria-label={intl.formatMessage(
-          { id: 'ui-orders.manualExport.selectLine' },
-          { poLineNumber: line.poLineNumber },
-        )}
-        checked={isSelected}
-        // The backend skips lines that have an export date.
-        disabled={isSubmitted || !configId || status === LINE_EXPORT_STATUS.alreadySent}
-        onChange={({ target }) => changeLine(line.id, { isSelected: target.checked })}
-      />
-    ),
-    poLineNumber: ({ line }) => line.poLineNumber,
-    title: ({ line }) => line.titleOrPackage,
-    status: ({ configs, line, status }) => {
-      const exportResult = exportResults?.find(({ poLineIds }) => poLineIds.includes(line.id));
-
-      return (
-        <div aria-live="polite">
-          {exportResult
-            ? (
-              <ManualExportJobStatus
-                hasTimedOut={hasTimedOut}
-                job={jobs.find(({ id }) => id === exportResult.jobId)}
-                jobId={exportResult.jobId}
-              />
-            )
-            : (
-              <ManualExportLineStatus
-                configs={configs}
-                line={line}
-                status={status}
-              />
-            )}
-        </div>
-      );
-    },
-    method: ({ configId, configs, line, status }) => (
-      <ManualExportMethod
-        configId={configId}
-        configs={configs}
-        disabled={isSubmitted}
-        onChange={(value) => changeLine(line.id, { configId: value, isSelected: true })}
-        poLineNumber={line.poLineNumber}
-        status={status}
-      />
-    ),
-  };
+  const formatter = getFormatter({
+    changeLine,
+    exportResults,
+    hasTimedOut,
+    intl,
+    isSubmitted,
+    jobs,
+  });
 
   const modalLabel = intl.formatMessage(
     { id: 'ui-orders.manualExport.modal.title' },
