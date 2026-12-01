@@ -321,6 +321,18 @@ describe('POLineForm "Save & open" with deprecated acquisition methods', () => {
     );
   });
 
+  it('should not save and open the order while the acquisition methods are loading', async () => {
+    // The hook returns no deprecated methods while loading, which must not be taken for "none are used"
+    useDeprecatedAcqMethods.mockReturnValue({ deprecatedAcqMethods: [], isLoading: true });
+    renderLineForm();
+
+    expect(screen.getByTestId('button-save-and-open')).toBeDisabled();
+
+    await clickSaveAndOpen();
+
+    expect(defaultProps.onSubmit).not.toHaveBeenCalled();
+  });
+
   it('should ask for confirmation with the deprecated methods before saving', async () => {
     mockDeprecatedAcqMethods();
     renderLineForm();

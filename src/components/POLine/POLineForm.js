@@ -193,6 +193,24 @@ function POLineForm({
 
   const { onChange: onMultiYearPaymentChange } = useMultiYearPaymentChange(accordionStatusRef);
 
+  // "Save & open" warns about deprecated acquisition methods, the edited line taken as it is in the form
+  const { acquisitionMethod, poLineNumber } = formValues;
+  const orderLinesAfterSave = useMemo(() => {
+    const formLine = { id: lineId, acquisitionMethod, poLineNumber };
+    const orderLines = order.poLines || [];
+
+    return lineId
+      ? orderLines.map((line) => (line.id === lineId ? formLine : line))
+      : [...orderLines, formLine];
+  }, [order.poLines, lineId, acquisitionMethod, poLineNumber]);
+
+  const {
+    deprecatedAcqMethods,
+    isLoading: isAcqMethodsLoading,
+  } = useDeprecatedAcqMethods(orderLinesAfterSave);
+
+  const [isDeprecatedAcqMethodsModalOpen, toggleDeprecatedAcqMethodsModal] = useModalToggle();
+
   const shouldUpdateDonorOrganizationIds = useMemo(() => {
     const hasChanged = !isEqual(donorOrganizationIds, formValues?.donorOrganizationIds);
     const isFundDistributionChanged = !isEqual(fundDistribution, initialValues?.fundDistribution);
@@ -263,8 +281,8 @@ function POLineForm({
     )
   );
 
-  const onSaveAndClose = useCallback(() => {
-    change(SUBMIT_ACTION_FIELD, SUBMIT_ACTION.saveAndClose);
+  const onSaveAndKeepEditing = useCallback(() => {
+    change(SUBMIT_ACTION_FIELD, SUBMIT_ACTION.saveAndKeepEditing);
     handleSubmit();
   }, [change, handleSubmit]);
 
@@ -273,17 +291,10 @@ function POLineForm({
     handleSubmit();
   }, [change, handleSubmit]);
 
-  const { acquisitionMethod, poLineNumber } = formValues;
-  const orderLinesAfterSave = useMemo(() => {
-    const formLine = { id: lineId, acquisitionMethod, poLineNumber };
-    const orderLines = order.poLines || [];
-
-    return lineId
-      ? orderLines.map((line) => (line.id === lineId ? formLine : line))
-      : [...orderLines, formLine];
-  }, [order.poLines, lineId, acquisitionMethod, poLineNumber]);
-  const { deprecatedAcqMethods } = useDeprecatedAcqMethods(orderLinesAfterSave);
-  const [isDeprecatedAcqMethodsModalOpen, toggleDeprecatedAcqMethodsModal] = useModalToggle();
+  const onSaveAndClose = useCallback(() => {
+    change(SUBMIT_ACTION_FIELD, SUBMIT_ACTION.saveAndClose);
+    handleSubmit();
+  }, [change, handleSubmit]);
 
   const onSaveAndOpen = useCallback(() => {
     if (form.getState().hasValidationErrors) return handleSubmit();
@@ -300,11 +311,6 @@ function POLineForm({
     change(SUBMIT_ACTION_FIELD, SUBMIT_ACTION.saveAndOpen);
     handleSubmit();
   }, [change, handleSubmit, toggleDeprecatedAcqMethodsModal]);
-
-  const onSaveAndKeepEditing = useCallback(() => {
-    change(SUBMIT_ACTION_FIELD, SUBMIT_ACTION.saveAndKeepEditing);
-    handleSubmit();
-  }, [change, handleSubmit]);
 
   const getPaneFooter = () => {
     const isSubmitBtnDisabled = !enableSaveBtn && (
@@ -375,7 +381,7 @@ function POLineForm({
               data-testid="button-save-and-open"
               type="submit"
               buttonStyle="primary mega"
-              disabled={submitting}
+              disabled={submitting || isAcqMethodsLoading}
               onClick={onSaveAndOpen}
             >
               <FormattedMessage id="ui-orders.buttons.line.saveAndOpen" />
