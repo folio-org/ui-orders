@@ -12,7 +12,6 @@ import {
 } from 'react-intl';
 
 import {
-  IfPermission,
   TitleManager,
   stripesConnect,
 } from '@folio/stripes/core';
@@ -31,27 +30,21 @@ import {
   Accordion,
   AccordionSet,
   AccordionStatus,
-  Button,
   checkScope,
   Col,
   collapseAllSections,
   ConfirmationModal,
-  Dropdown,
-  DropdownMenu,
   ErrorModal,
   ExpandAllButton,
   expandAllSections,
   HasCommand,
-  Icon,
   Loading,
   LoadingPane,
-  MenuSection,
   Pane,
   PaneMenu,
   Row,
 } from '@folio/stripes/components';
 import {
-  ColumnManagerMenu,
   useColumnManager,
   ViewCustomFieldsRecord,
 } from '@folio/stripes/smart-components';
@@ -88,6 +81,7 @@ import {
   updateOrderResource,
 } from '../Utils/orderResource';
 import CloseOrderModal from './CloseOrder';
+import { LineListingActionMenu } from './components';
 import {
   LINE_LISTING_COLUMN_MAPPING,
   PO_MANIFEST,
@@ -100,6 +94,7 @@ import {
 } from './hooks';
 import LineListing from './LineListing';
 import LinesLimit from './LinesLimit';
+import { ManualExportModal } from './ManualExportModal';
 import { OngoingOrderInfoView } from './OngoingOrderInfo';
 import OpenOrderConfirmationModal from './OpenOrderConfirmationModal';
 import { PODetailsView } from './PODetails';
@@ -144,6 +139,7 @@ const PO = ({
   const [isDifferentAccountModalOpened, toggleDifferentAccountModal] = useModalToggle();
   const [isCreateInvoiceModalOpened, toggleCreateInvoiceModal] = useModalToggle();
   const [isOrderReexportModalOpened, toggleOrderReexportModal] = useModalToggle();
+  const [isManualExportModalOpened, toggleManualExportModal] = useModalToggle();
 
   const orderId = match.params.id;
 
@@ -163,6 +159,7 @@ const PO = ({
     orderInvoiceRelationships,
     orderLines,
     orderTemplate,
+    refetchExportHistory,
     refetchFiscalYears,
     refetchOrder: refetch,
     refetchOrderLines,
@@ -591,40 +588,6 @@ const PO = ({
     toggleLinesLimitExceededModal,
   ]);
 
-  const lineListingActionMenu = useMemo(() => (
-    <Dropdown
-      data-testid="line-listing-action-dropdown"
-      label={<FormattedMessage id="stripes-components.paneMenuActionsToggleLabel" />}
-      buttonProps={{ buttonStyle: 'primary' }}
-    >
-      <DropdownMenu>
-        <MenuSection>
-          <IfPermission perm="orders.po-lines.item.post">
-            <Button
-              data-test-add-line-button
-              data-testid="add-line-button"
-              buttonStyle="dropdownItem"
-              disabled={!isAbleToAddLines}
-              onClick={onAddPOLine}
-            >
-              <Icon size="small" icon="plus-sign">
-                <FormattedMessage id="ui-orders.button.addLine" />
-              </Icon>
-            </Button>
-          </IfPermission>
-        </MenuSection>
-
-        <ColumnManagerMenu
-          prefix="line-listing"
-          columnMapping={LINE_LISTING_COLUMN_MAPPING}
-          visibleColumns={visibleColumns}
-          toggleColumn={toggleColumn}
-          excludeColumns={['arrow']}
-        />
-      </DropdownMenu>
-    </Dropdown>
-  ), [isAbleToAddLines, onAddPOLine, toggleColumn, visibleColumns]);
-
   const updateOrderCB = useCallback(async (orderWithTags) => {
     await mutator.orderDetails.PUT(orderWithTags);
     await refetch();
@@ -672,6 +635,12 @@ const PO = ({
     toggleOrderReexportModal();
     refetch();
   }, [refetch, toggleOrderReexportModal]);
+
+  const onManualExport = useCallback(() => {
+    refetch();
+    refetchOrderLines();
+    refetchExportHistory();
+  }, [refetch, refetchExportHistory, refetchOrderLines]);
 
   const shortcuts = [
     {
@@ -752,6 +721,7 @@ const PO = ({
           clickCreateInvoice: toggleCreateInvoiceModal,
           clickDelete: toggleDeleteOrderConfirm,
           clickEdit: onEdit,
+          clickManualExport: toggleManualExportModal,
           clickOpen: toggleOpenOrderModal,
           clickReceive: goToReceiving,
           clickReexport: toggleOrderReexportModal,
@@ -841,7 +811,14 @@ const PO = ({
               />
             </Accordion>
             <Accordion
-              displayWhenOpen={lineListingActionMenu}
+              displayWhenOpen={(
+                <LineListingActionMenu
+                  isAbleToAddLines={isAbleToAddLines}
+                  onAddPOLine={onAddPOLine}
+                  toggleColumn={toggleColumn}
+                  visibleColumns={visibleColumns}
+                />
+              )}
               id="POListing"
               label={<FormattedMessage id="ui-orders.paneBlock.POLines" />}
             >
@@ -966,6 +943,14 @@ const PO = ({
             exportHistory={exportHistory}
             isLoading={isExportHistoryLoading}
             source={REEXPORT_SOURCES.order}
+          />
+        )}
+        {isManualExportModalOpened && (
+          <ManualExportModal
+            onClose={toggleManualExportModal}
+            onExported={onManualExport}
+            order={order}
+            poLines={orderLines}
           />
         )}
       </Pane>
