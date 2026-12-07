@@ -634,7 +634,8 @@ const PO = ({
   const onReexportConfirm = useCallback(() => {
     toggleOrderReexportModal();
     refetch();
-  }, [refetch, toggleOrderReexportModal]);
+    refetchOrderLines();
+  }, [refetch, refetchOrderLines, toggleOrderReexportModal]);
 
   const onManualExport = useCallback(() => {
     refetch();
@@ -950,7 +951,6 @@ const PO = ({
             onClose={toggleManualExportModal}
             onExported={onManualExport}
             order={order}
-            poLines={orderLines}
           />
         )}
       </Pane>

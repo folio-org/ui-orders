@@ -477,6 +477,7 @@ describe('PO actions', () => {
       await act(async () => user.click(reexportConfirmBtn));
 
       expect(orderRelatedData.refetchOrder).toHaveBeenCalled();
+      expect(orderRelatedData.refetchOrderLines).toHaveBeenCalled();
     });
 
     it('should open the manual export of the order lines', async () => {
@@ -489,7 +490,6 @@ describe('PO actions', () => {
       expect(screen.getByText('ManualExportModal')).toBeInTheDocument();
       expect(ManualExportModal.mock.calls[0][0]).toEqual(expect.objectContaining({
         order: expect.objectContaining({ id: ORDER.id }),
-        poLines: orderRelatedData.orderLines,
       }));
     });
 
