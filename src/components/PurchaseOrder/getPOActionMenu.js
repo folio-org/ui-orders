@@ -28,6 +28,7 @@ export function getPOActionMenu({
   clickCreateInvoice,
   clickDelete,
   clickEdit,
+  clickManualExport,
   clickOpen,
   clickReceive,
   clickReexport,
@@ -57,6 +58,8 @@ export function getPOActionMenu({
 
   const exportedOrderLines = order.poLines.filter(({ lastEDIExportDate }) => lastEDIExportDate);
   const isOrderReexportDisabled = !(isOrderInOpenStatus && !isManualOrder && exportedOrderLines.length);
+  // Unlike the scheduled export, the manual one also sends manual orders.
+  const isManualExportDisabled = isUpdateDisabled || !(isOrderInOpenStatus && order.poLines.length);
 
   return ({ onToggle }) => (
     <MenuSection id="order-details-actions">
@@ -209,6 +212,22 @@ export function getPOActionMenu({
           clickReexport();
         }}
       />
+
+      <IfPermission perm="data-export.effective-configs.collection.get,data-export.config.item.execute,data-export.job.item.get">
+        <Button
+          buttonStyle="dropdownItem"
+          data-testid="manual-export-order-button"
+          disabled={isManualExportDisabled}
+          onClick={() => {
+            onToggle();
+            clickManualExport();
+          }}
+        >
+          <Icon size="small" icon="envelope">
+            <FormattedMessage id="ui-orders.button.manualExport" />
+          </Icon>
+        </Button>
+      </IfPermission>
 
       {isOrderInClosedStatus && (
         <Button
