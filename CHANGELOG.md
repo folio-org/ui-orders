@@ -21,6 +21,7 @@
 * Show which export integration applies to a PO line. Refs UIOR-1556.
 * Add "Export date" column to the order lines list and show export dates in the tenant time zone. Refs UIOR-1497.
 * Show the deprecated acquisition methods warning when opening an order with "Save & open" from the PO line form. Refs UIOR-1590.
+* Clear the last export details of a PO line on "Reexport" and when duplicating an order. Refs UIOR-1592.
 
 ## [9.0.5](https://github.com/folio-org/ui-orders/tree/v9.0.5) (2026-07-20)
 [Full Changelog](https://github.com/folio-org/ui-orders/compare/v9.0.4...v9.0.5)
