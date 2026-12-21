@@ -165,7 +165,7 @@ function LayerPOLine({
   /* Queries */
   const {
     orderLine: poLine,
-    isLoading: isOrderLineLoading,
+    isFetching: isOrderLineFetching,
     refetch,
   } = useOrderLine(lineId);
 
@@ -612,7 +612,7 @@ function LayerPOLine({
     && !isOpenOrderSettingsFetching
     && !isInstanceLoading
     && !isLocationsLoading
-    && !isOrderLineLoading
+    && !isOrderLineFetching // not isLoading: the cached PO line may be outdated after saving
     && !isVendorLoading
     && !isCustomFieldsLoading
     && !isFundsLoading
