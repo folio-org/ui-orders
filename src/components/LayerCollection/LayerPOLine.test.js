@@ -177,6 +177,20 @@ describe('LayerPOLine', () => {
     expect(form).toBeInTheDocument();
   });
 
+  it('should not render POLineForm with the cached PO line while it is being re-fetched', () => {
+    useOrderLine.mockReturnValue({
+      isFetching: true,
+      isLoading: false,
+      orderLine,
+      refetch: refetchOrderLine,
+    });
+
+    renderLayerPOLine();
+
+    expect(POLineForm).not.toHaveBeenCalled();
+    expect(screen.queryByText('POLineForm')).not.toBeInTheDocument();
+  });
+
   it('should create POLine', async () => {
     renderLayerPOLine({ match: {
       ...match,
