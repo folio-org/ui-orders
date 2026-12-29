@@ -55,6 +55,7 @@ describe('buildInitialPOLineFormValues', () => {
       details: {
         subscriptionInterval: 'P1M',
       },
+      donorOrganizationIds: [],
       eresource: {
         accessProvider: 'vendor-1',
         createInventory: 'Instance, Holding',
@@ -137,6 +138,7 @@ describe('buildInitialPOLineFormValues', () => {
         ],
         subscriptionInterval: undefined,
       },
+      donorOrganizationIds: [],
       edition: 'ed-1',
       eresource: {
         createInventory: undefined,
@@ -181,5 +183,47 @@ describe('buildInitialPOLineFormValues', () => {
       purchaseOrderId: 'ord-3',
       source: sourceValues.user,
     });
+  });
+
+  it('should keep a template acquisition method that is not deprecated', () => {
+    const template = {
+      id: 'templ-1',
+      acquisitionMethod: 'acq-active',
+    };
+
+    const result = buildInitialPOLineFormValues({
+      enabled: true,
+      template,
+      order: { id: 'ord-4' },
+      acqMethods: [
+        { id: 'acq-active', deprecated: false },
+        { id: 'acq-deprecated', deprecated: true },
+      ],
+    });
+
+    expect(result.acquisitionMethod).toBe('acq-active');
+  });
+
+  it('should clear a deprecated acquisition method coming from a template', () => {
+    const template = {
+      id: 'templ-1',
+      acquisitionMethod: 'acq-deprecated',
+    };
+
+    const result = buildInitialPOLineFormValues({
+      enabled: true,
+      template,
+      order: { id: 'ord-5' },
+      acqMethods: [
+        { id: 'acq-active', deprecated: false },
+        { id: 'acq-deprecated', deprecated: true },
+      ],
+    });
+
+    expect(result).toEqual({
+      purchaseOrderId: 'ord-5',
+      source: sourceValues.user,
+    });
+    expect(result.acquisitionMethod).toBeUndefined();
   });
 });

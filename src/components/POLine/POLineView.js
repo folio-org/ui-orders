@@ -65,8 +65,12 @@ import { isWorkflowStatusClosed } from '../PurchaseOrder/util';
 import {
   ExportDetailsAccordion,
   ReexportModal,
+  ConnectedTasksJobsButton,
+  ConnectedTasksJobsPane,
+  useConnectedTasksJobsProps,
 } from '../../common';
 import {
+  CONNECTED_RECORD_TYPES,
   ENTITY_TYPE_PO_LINE,
   NOTE_TYPES,
   NOTES_ROUTE,
@@ -98,6 +102,7 @@ import {
   useChangeInstanceConnection,
 } from './ChangeInstanceConnection';
 import { OngoingOrderView } from './OngoingOrder';
+import { PaymentTermsViewContainer } from './PaymentTerms';
 import { POLineActionMenu } from './POLineActionMenu';
 import {
   ACCORDION_ID,
@@ -123,6 +128,7 @@ const initialAccordionStatus = {
   [ACCORDION_ID.linkedInstances]: false,
   [ACCORDION_ID.exportDetails]: false,
   [ACCORDION_ID.ongoingOrder]: true,
+  [ACCORDION_ID.paymentTerms]: true,
 };
 
 const defaultProps = {
@@ -318,6 +324,8 @@ const POLineView = ({
   ]);
 
   const tags = get(line, ['tags', 'tagList'], []);
+  const poLineNumber = line.poLineNumber;
+  const connectedTasksJobsProps = useConnectedTasksJobsProps(line, CONNECTED_RECORD_TYPES.ORDER_LINE);
 
   const firstMenu = (
     <PaneMenu>
@@ -334,6 +342,7 @@ const POLineView = ({
         tagsToggle={tagsToggle}
         tagsQuantity={tags.length}
       />
+      <ConnectedTasksJobsButton {...connectedTasksJobsProps} />
       <VersionHistoryButton
         onClick={openVersionHistory}
       />
@@ -341,7 +350,6 @@ const POLineView = ({
   );
 
   const orderFormat = get(line, 'orderFormat');
-  const poLineNumber = line.poLineNumber;
   const showEresources = ERESOURCES.includes(orderFormat);
   const showPhresources = PHRESOURCES.includes(orderFormat);
   const showRoutingList = orderFormat === ORDER_FORMATS.PEMix || orderFormat === ORDER_FORMATS.physicalResource;
@@ -431,6 +439,8 @@ const POLineView = ({
                   <POLineDetails
                     line={line}
                     hiddenFields={hiddenFields}
+                    manualOrder={order?.manualPo}
+                    vendorId={order?.vendor}
                   />
                 </Accordion>
                 {isOngoing(order.orderType) && (
@@ -439,8 +449,9 @@ const POLineView = ({
                     id={ACCORDION_ID.ongoingOrder}
                   >
                     <OngoingOrderView
-                      renewalNote={line.renewalNote}
+                      multiYearPayment={line.multiYearPayment}
                       hiddenFields={hiddenFields}
+                      renewalNote={line.renewalNote}
                     />
                   </Accordion>
                 )}
@@ -485,6 +496,21 @@ const POLineView = ({
                     />
                   </Accordion>
                 </IfVisible>
+
+                {isOngoing(order.orderType) && line.multiYearPayment && (
+                  <IfVisible visible={!hiddenFields?.paymentTerms}>
+                    <Accordion
+                      id={ACCORDION_ID.paymentTerms}
+                      label={<FormattedMessage id="ui-orders.line.accordion.paymentTerms" />}
+                    >
+                      <PaymentTermsViewContainer
+                        currency={currency}
+                        hiddenFields={hiddenFields?.paymentTerms}
+                        paymentTerms={line.paymentTerms}
+                      />
+                    </Accordion>
+                  </IfVisible>
+                )}
 
                 <IfVisible visible={!hiddenFields?.locations}>
                   <Accordion
@@ -650,7 +676,7 @@ const POLineView = ({
           />
         )}
       </Pane>
-
+      <ConnectedTasksJobsPane {...connectedTasksJobsProps} />
       {
         isPrintOrderModalOpened && (
           <PrintOrder

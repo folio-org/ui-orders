@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import user from '@folio/jest-config-stripes/testing-library/user-event';
 import { act, render, screen } from '@folio/jest-config-stripes/testing-library/react';
 import { ORDER_TYPES } from '@folio/stripes-acq-components';
+import { Pluggable } from '@folio/stripes/core';
 
 import {
   orderLine,
@@ -18,6 +19,7 @@ import {
   ORDERS_ROUTE,
   ORDER_LINES_ROUTE,
 } from '../../common/constants';
+import { useAutomaticExportConfigs } from '../../common/hooks/useAutomaticExportConfigs';
 import POLineView from './POLineView';
 
 jest.mock('react-router-dom', () => ({
@@ -40,12 +42,16 @@ jest.mock('@folio/stripes-acq-components', () => ({
   DonorsListContainer: jest.fn().mockReturnValue('DonorsListContainer'),
   FundDistributionView: jest.fn(() => 'FundDistributionView'),
   RoutingListAccordion: jest.fn().mockReturnValue('RoutingListAccordion'),
+  useOrganization: jest.fn(() => ({ organization: undefined })),
 }));
 jest.mock('@folio/stripes/smart-components', () => ({
   ...jest.requireActual('@folio/stripes/smart-components'),
   NotesSmartAccordion: jest.fn().mockReturnValue('NotesSmartAccordion'),
   ViewMetaData: jest.fn().mockReturnValue('ViewMetaData'),
   ViewCustomFieldsRecord: jest.fn().mockReturnValue('ViewCustomFieldsRecord'),
+}));
+jest.mock('../../common/hooks/useAutomaticExportConfigs', () => ({
+  useAutomaticExportConfigs: jest.fn(() => ({ configs: undefined })),
 }));
 jest.mock('./Cost/CostView', () => jest.fn().mockReturnValue('CostView'));
 jest.mock('./Location/LocationView', () => jest.fn().mockReturnValue('LocationView'));
@@ -109,6 +115,7 @@ const renderPOLineView = (props = {}) => render(
 describe('POLineView', () => {
   beforeEach(() => {
     history.push.mockClear();
+    Pluggable.mockClear();
   });
 
   it('should render PO Line view', async () => {
@@ -126,6 +133,57 @@ describe('POLineView', () => {
     expect(screen.getByText(/ViewMetaData/i)).toBeInTheDocument();
     expect(screen.getByText(/ViewCustomFieldsRecord/i)).toBeInTheDocument();
     expect(screen.getByText(/RoutingListAccordion/i)).toBeInTheDocument();
+  });
+
+  it('should provide the connected Tasks and Jobs button plugin', () => {
+    renderPOLineView();
+
+    const pluginProps = Pluggable.mock.calls.find(([props]) => (
+      props.componentType === 'ConnectedTasksJobsButton'
+    ))[0];
+
+    expect(pluginProps).toEqual(expect.objectContaining({
+      componentType: 'ConnectedTasksJobsButton',
+      recordId: defaultProps.line.id,
+      recordObject: {
+        paymentStatus: defaultProps.line.paymentStatus,
+        poLineNumber: defaultProps.line.poLineNumber,
+        receiptStatus: defaultProps.line.receiptStatus,
+      },
+      recordType: 'orderLine',
+      type: 'task-list',
+    }));
+  });
+
+  it('should provide the connected Tasks and Jobs pane plugin', () => {
+    renderPOLineView();
+
+    const pluginProps = Pluggable.mock.calls.find(([props]) => (
+      props.componentType === 'ConnectedTasksJobsPane'
+    ))[0];
+
+    expect(pluginProps).toEqual(expect.objectContaining({
+      componentType: 'ConnectedTasksJobsPane',
+      recordId: defaultProps.line.id,
+      recordObject: {
+        paymentStatus: defaultProps.line.paymentStatus,
+        poLineNumber: defaultProps.line.poLineNumber,
+        receiptStatus: defaultProps.line.receiptStatus,
+      },
+      recordType: 'orderLine',
+      type: 'task-list',
+    }));
+  });
+
+  it('should look up the export integrations of the order\'s vendor', () => {
+    useAutomaticExportConfigs.mockClear();
+
+    renderPOLineView({ line: { ...orderLine, automaticExport: true } });
+
+    expect(useAutomaticExportConfigs).toHaveBeenCalledWith(
+      expect.objectContaining({ vendorId: order.vendor }),
+      { enabled: true },
+    );
   });
 
   it('should render Ongoing order information accordion', async () => {

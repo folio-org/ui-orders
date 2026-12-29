@@ -125,10 +125,6 @@ export const getPoLineFieldsLabelMap = ({
     'acquisitionMethod': 'ui-orders.poLine.acquisitionMethod',
     'automaticExport': 'ui-orders.poLine.automaticExport',
     'orderFormat': 'ui-orders.poLine.orderFormat',
-    'metadata.createdByUserId': 'ui-orders.orderDetails.createdBy',
-    'metadata.createdDate': 'ui-orders.poLine.createdOn',
-    'metadata.updatedByUserId': 'ui-orders.versionHistory.updatedByUserId',
-    'metadata.updatedDate': 'ui-orders.orderLineList.updatedDate',
     'receiptDate': 'ui-orders.poLine.receiptDate',
     'receiptStatus': 'ui-orders.poLine.receiptStatus',
     'paymentStatus': 'ui-orders.poLine.paymentStatus',
@@ -149,6 +145,23 @@ export const getPoLineFieldsLabelMap = ({
 
     // Ongoing PO details fields
     'renewalNote': 'ui-orders.poLine.renewalNote',
+    'multiYearPayment': 'ui-orders.poLine.multiYearPayment',
+
+    // Payment terms fields
+    'paymentTerms': 'ui-orders.line.accordion.paymentTerms',
+    'paymentTerms.totalPrice': 'ui-orders.poLine.paymentTerms.totalPrice',
+    'paymentTerms.prepaymentTerm': 'ui-orders.poLine.paymentTerms.prepaymentTerm',
+    'paymentTerms.startingFiscalYearId': 'ui-orders.poLine.paymentTerms.startingFY',
+    'paymentTerms.fiscalYearDistributions': 'ui-orders.line.accordion.paymentTerms',
+    'paymentTerms.fiscalYearDistributions[\\d]': 'ui-orders.line.accordion.paymentTerms',
+    'paymentTerms.fiscalYearDistributions[\\d].fiscalYearId': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions.fiscalYear',
+    'paymentTerms.fiscalYearDistributions[\\d].fundDistributions': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions',
+    'paymentTerms.fiscalYearDistributions[\\d].fundDistributions[\\d]': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions',
+    'paymentTerms.fiscalYearDistributions[\\d].fundDistributions[\\d].fundId': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions.fund',
+    'paymentTerms.fiscalYearDistributions[\\d].fundDistributions[\\d].code': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions.fund',
+    'paymentTerms.fiscalYearDistributions[\\d].fundDistributions[\\d].expenseClassId': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions.expenseClass',
+    'paymentTerms.fiscalYearDistributions[\\d].fundDistributions[\\d].value': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions.value',
+    'paymentTerms.fiscalYearDistributions[\\d].fundDistributions[\\d].distributionType': 'ui-orders.poLine.versionHistory.paymentTerms.fiscalYearDistributions.distributionType',
 
     // Vendor details fields
     'vendorDetail.noteFromVendor': 'ui-orders.vendor.referenceNumbers',

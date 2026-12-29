@@ -1,12 +1,13 @@
 import get from 'lodash/get';
 import isNil from 'lodash/isNil';
 import PropTypes from 'prop-types';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { ClipCopy } from '@folio/stripes/smart-components';
 import {
   Checkbox,
   Col,
+  InfoPopover,
   KeyValue,
   Loading,
   NoValue,
@@ -15,6 +16,7 @@ import {
 import {
   FolioFormattedDate,
   FolioFormattedTime,
+  getAcqMethodLabel,
   IfVisible,
   sourceLabels,
 } from '@folio/stripes-acq-components';
@@ -24,8 +26,14 @@ import {
   PAYMENT_STATUS_TRANSLATED_VALUES,
   RECEIPT_STATUS_TRANSLATED_VALUES,
 } from '../../../common/constants';
-import { useAcqMethod } from '../../../common/hooks';
-import { getTranslatedAcqMethod } from '../../Utils/getTranslatedAcqMethod';
+import {
+  AutomaticExportIntegrationName,
+  AutomaticExportIntegrationsPopover,
+} from '../../../common/POLFields';
+import {
+  useAcqMethod,
+  useAutomaticExportConfigs,
+} from '../../../common/hooks';
 
 const invalidAcqMethod = <FormattedMessage id="ui-orders.acquisitionMethod.invalid" />;
 
@@ -39,12 +47,11 @@ export const getReceivingWorkflowValue = (checkinItems) => {
   );
 };
 
-export const getAcquisitionMethodValue = (acqMethodId, acqMethod) => {
+export const getAcquisitionMethodValue = (acqMethodId, acqMethod, intl) => {
   if (!acqMethodId) return null;
+  if (!acqMethod) return invalidAcqMethod;
 
-  return acqMethod
-    ? getTranslatedAcqMethod(acqMethod.value)
-    : invalidAcqMethod;
+  return getAcqMethodLabel(acqMethod, { intl, withDeprecatedSuffix: true });
 };
 
 const DEFAULT_HIDDEN_FIELDS = {};
@@ -53,9 +60,21 @@ const DEFAULT_LINE = {};
 const POLineDetails = ({
   hiddenFields = DEFAULT_HIDDEN_FIELDS,
   line = DEFAULT_LINE,
+  manualOrder = false,
+  vendorId,
 }) => {
+  const intl = useIntl();
   const receiptDate = get(line, 'receiptDate');
   const { acqMethod, isLoading } = useAcqMethod(line.acquisitionMethod);
+
+  const { configs: automaticExportConfigs } = useAutomaticExportConfigs(
+    {
+      vendorId,
+      acquisitionMethod: line.acquisitionMethod,
+      vendorAccount: line.vendorDetail?.vendorAccount,
+    },
+    { enabled: Boolean(line.automaticExport) && !manualOrder },
+  );
 
   return (
     <>
@@ -85,7 +104,7 @@ const POLineDetails = ({
           >
             <KeyValue
               label={<FormattedMessage id="ui-orders.poLine.acquisitionMethod" />}
-              value={isLoading ? <Loading /> : getAcquisitionMethodValue(line.acquisitionMethod, acqMethod)}
+              value={isLoading ? <Loading /> : getAcquisitionMethodValue(line.acquisitionMethod, acqMethod, intl)}
             />
           </Col>
         </IfVisible>
@@ -99,9 +118,17 @@ const POLineDetails = ({
             <Checkbox
               checked={line.automaticExport}
               disabled
-              label={<FormattedMessage id="ui-orders.poLine.automaticExport" />}
+              label={(
+                <>
+                  <FormattedMessage id="ui-orders.poLine.automaticExport" />
+                  {manualOrder && <InfoPopover content={<FormattedMessage id="ui-orders.poLine.manualPO.info" />} />}
+                  <AutomaticExportIntegrationsPopover configs={automaticExportConfigs} />
+                </>
+              )}
               vertical
             />
+
+            <AutomaticExportIntegrationName configs={automaticExportConfigs} />
           </Col>
         </IfVisible>
 
@@ -343,6 +370,8 @@ const POLineDetails = ({
 POLineDetails.propTypes = {
   hiddenFields: PropTypes.object,
   line: PropTypes.object,
+  manualOrder: PropTypes.bool,
+  vendorId: PropTypes.string,
 };
 
 export default POLineDetails;

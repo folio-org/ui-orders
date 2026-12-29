@@ -36,6 +36,11 @@ export const ORDER_TYPE = {
 
 export const ORDERS_DOMAIN = 'orders';
 
+export const CONNECTED_RECORD_TYPES = {
+  ORDER: 'order',
+  ORDER_LINE: 'orderLine',
+};
+
 export const NOTE_TYPES = {
   poLine: 'poLine',
 };
@@ -75,7 +80,14 @@ export const UNOPEN_ORDER_ABANDONED_HOLDINGS_TYPES = {
 export const FIELD_ARRAY_ITEM_IDENTIFIER_KEY = '__key__';
 export const OKAPI_TENANT_HEADER = 'X-Okapi-Tenant';
 
-export const HIDDEN_ORDER_FIELDS_FOR_VERSION_HISTORY = ['nextPolNumber', 'searchLocationIds'];
+export const HIDDEN_ORDER_FIELDS_FOR_VERSION_HISTORY = [
+  'metadata.createdByUserId',
+  'metadata.createdDate',
+  'metadata.updatedByUserId',
+  'metadata.updatedDate',
+  'nextPolNumber',
+  'searchLocationIds',
+];
 
 export const CENTRAL_ORDERING_DEFAULT_RECEIVING_SEARCH = {
   activeAffiliationOnly: 'Active affiliation only',

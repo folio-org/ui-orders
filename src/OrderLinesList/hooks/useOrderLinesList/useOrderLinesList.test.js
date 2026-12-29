@@ -127,6 +127,27 @@ describe('useOrderLinesList', () => {
     });
   });
 
+  it('should not include the connected Tasks and Jobs pane layer in the CQL query', async () => {
+    useLocation.mockReturnValue({
+      search: queryString.stringify({
+        layer: 'connected-tasks-jobs',
+        [FILTERS.RECEIPT_STATUS]: [RECEIPT_STATUS.pending],
+      }),
+    });
+
+    const fetchReferences = jest.fn().mockReturnValue(Promise.resolve({}));
+    const { result } = renderTestHook({
+      fetchReferences,
+      pagination: { limit: 5, offset: 0, timestamp: 43 },
+    });
+
+    await waitForLoading(result);
+
+    expect(getMock.mock.calls[0][1].searchParams.query).toBe(
+      `(${FILTERS.RECEIPT_STATUS}=="${RECEIPT_STATUS.pending}") sortby metadata.updatedDate/sort.descending`,
+    );
+  });
+
   describe('Datetime filters', () => {
     const dateTimeConfig = {
       from: '2025-01-01',
@@ -174,7 +195,6 @@ describe('useOrderLinesList', () => {
     ];
 
     const dateFiltersMap = {
-      [FILTERS.EXPORT_DATE]: FILTERS.EXPORT_DATE,
       [FILTERS.EXPECTED_ACTIVATION_DATE]: `eresource.${FILTERS.EXPECTED_ACTIVATION_DATE}`,
       [FILTERS.SUBSCRIPTION_FROM]: `details.${FILTERS.SUBSCRIPTION_FROM}`,
       [FILTERS.SUBSCRIPTION_TO]: `details.${FILTERS.SUBSCRIPTION_TO}`,
