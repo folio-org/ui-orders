@@ -3,6 +3,7 @@
 ## 9.1.0 (IN PROGRESS)
 
 * Fix the `budgetExpenseClassNotFound` error handling. Refs UIOR-1552.
+* Review period is just a period, not a date. Fixes UIOR-1594.
 
 ## [9.0.4](https://github.com/folio-org/ui-orders/tree/v9.0.4) (2026-05-26)
 [Full Changelog](https://github.com/folio-org/ui-orders/compare/v9.0.3...v9.0.4)
