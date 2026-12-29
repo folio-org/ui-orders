@@ -56,7 +56,7 @@ export const OngoingInfoVersionView = ({ version }) => {
         <VersionKeyValue
           name="ongoing.reviewPeriod"
           label={<FormattedMessage id="ui-orders.renewals.reviewPeriod" />}
-          value={<FolioFormattedDate value={data?.reviewPeriod} />}
+          value={data?.reviewPeriod}
         />
       </Col>
 
