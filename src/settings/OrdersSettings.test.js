@@ -8,8 +8,8 @@ import { useCentralOrderingSettings } from '@folio/stripes-acq-components';
 
 import OrdersSettings from './OrdersSettings';
 
-jest.mock('@folio/stripes-components', () => ({
-  ...jest.requireActual('@folio/stripes-components'),
+jest.mock('@folio/stripes/components', () => ({
+  ...jest.requireActual('@folio/stripes/components'),
   LoadingPane: () => 'LoadingPane',
 }));
 jest.mock('@folio/stripes-acq-components', () => ({

@@ -154,7 +154,10 @@ describe('createExportReport', () => {
       [{ id: vendor?.organizationTypes?.[0], name: 'Test type' }],
     );
 
-    expect(dayjs(report[0].activationDue).format('YYYY-MM-DD')).toEqual('2021-08-18');
+    // order.metadata.createdDate + 3 days, evaluated in local time so the test is timezone-independent
+    const expected = dayjs(order.metadata.createdDate).add(3, 'day').format('YYYY-MM-DD');
+
+    expect(dayjs(report[0].activationDue).format('YYYY-MM-DD')).toEqual(expected);
   });
 
   it('should return export report object with custom fields', () => {
